@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div class="container mt-4">
+    <h3>Tạo tài khoản</h3>
+
+    <!-- Hiển thị message -->
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập</label>
+            <input type="text" name="ten_dang_nhap" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Mật khẩu</label>
+            <div class="input-group">
+                <input type="password" name="mat_khau" id="mat_khau" class="form-control" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">
+                    <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nhân viên</label>
+            <select name="ma_nv" class="form-select" required>
+                <option value="">-- Chọn nhân viên --</option>
+                {% for nv in nhanviens %}
+                    <option value="{{ nv.manv }}">{{ nv.ho_ten }}</option>
+                {% empty %}
+                    <option disabled>Tất cả nhân viên đã có tài khoản</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Vai trò</label>
+            <select name="vai_tro" class="form-select" required>
+                <option value="">-- Chọn vai trò --</option>
+                <option value="Quản lý">Quản lý</option>
+                <option value="Lễ tân">Lễ tân</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+    </form>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+function togglePassword() {
+    const input = document.getElementById("mat_khau");
+    const icon = document.getElementById("eyeIcon");
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+    }
+}
+</script>
+{% endblock %}

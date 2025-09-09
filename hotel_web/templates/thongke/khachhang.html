@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Thống kê khách hàng{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📊 Thống kê khách hàng</h2>
+    <p>Tổng số khách hàng: <strong>{{ tong_kh }}</strong></p>
+    <h4>Top 5 khách hàng nhiều đơn nhất</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>Khách hàng</th><th>Số đơn</th></tr>
+        </thead>
+        <tbody>
+            {% for kh in top5_kh %}
+                <tr>
+                    <td>{{ kh.ma_kh__ho_ten }}</td>
+                    <td>{{ kh.soluong }}</td>
+                </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+{% endblock %}

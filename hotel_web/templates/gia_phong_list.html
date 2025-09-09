@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Quản lý Giá phòng{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Danh sách Giá phòng</h2>
+        <button id="btnThemGiaPhong" class="btn btn-primary"
+                data-url="{% url 'them_gia_phong_ajax' %}">
+          <i class="fas fa-plus-circle"></i> Thêm giá phòng
+        </button>
+    </div>
+
+    <table class="table table-bordered table-striped table-hover align-middle">
+        <thead class="table-pastel-blue">
+            <tr>
+                <th>Mã giá</th>
+                <th>Loại phòng</th>
+                <th>Giá (VNĐ)</th>
+                <th>Từ ngày</th>
+                <th>Đến ngày</th>
+                <th class="text-center">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for gp in gia_phongs %}
+            <tr>
+                <td>{{ gp.ma_gia }}</td>
+                <td>{{ gp.ma_loai.ten_loai }}</td>
+                <td class="text-end">{{ gp.gia|floatformat:0|intcomma }}</td>
+                <td>{{ gp.tu_ngay|date:"d/m/Y" }}</td>
+                <td>{{ gp.den_ngay|date:"d/m/Y" }}</td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-warning btn-suaGiaPhong"
+                            data-url="{% url 'sua_gia_phong_ajax' gp.pk %}">
+                        <i class="fas fa-edit"></i> Sửa
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-xoaGiaPhong"
+                            data-url="{% url 'xoa_gia_phong_ajax' gp.pk %}">
+                        <i class="fas fa-trash-alt"></i> Xóa
+                    </button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">Chưa có giá phòng nào</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Thêm/Sửa -->
+<div class="modal fade" id="modalGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalGiaPhongTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalGiaPhongBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa -->
+<div class="modal fade" id="modalXoaGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa giá phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaGiaPhongBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).on("click", "#btnThemGiaPhong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalGiaPhongTitle").text("Thêm giá phòng");
+        $("#modalGiaPhongBody").html(resp.html_form);
+        $("#formGiaPhong").attr("action", url);
+        $("#modalGiaPhong").modal("show");
+    });
+});
+
+$(document).on("click", ".btn-suaGiaPhong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalGiaPhongTitle").text("Sửa giá phòng");
+        $("#modalGiaPhongBody").html(resp.html_form);
+        $("#formGiaPhong").attr("action", url);
+        $("#modalGiaPhong").modal("show");
+    });
+});
+
+$(document).on("submit", "#formGiaPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.post($form.attr("action"), $form.serialize(), function(resp) {
+        if (resp.success) {
+            var modalEl = document.getElementById("modalGiaPhong");
+            var modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+            location.reload();
+        } else {
+            $("#modalGiaPhongBody").html(resp.html_form);
+        }
+    });
+});
+
+$(document).on("click", ".btn-xoaGiaPhong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalXoaGiaPhongBody").html(resp.html_form);
+        $("#formXoaGiaPhong").attr("action", url);
+        $("#modalXoaGiaPhong").modal("show");
+    });
+});
+
+$(document).on("submit", "#formXoaGiaPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.post($form.attr("action"), $form.serialize(), function(resp) {
+        if (resp.success) {
+            $("#modalXoaGiaPhong").modal("hide");
+            location.reload();
+        } else {
+            $("#modalXoaGiaPhongBody").html(resp.html_form);
+        }
+    });
+});
+</script>
+{% endblock %}

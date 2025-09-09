@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Quản lý nhân viên{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Danh sách nhân viên</h2>
+    <button id="btnThemNhanVien" class="btn btn-primary"
+            data-url="{% url 'them_nhanvien_ajax' %}">
+      <i class="fas fa-plus-circle"></i> Thêm nhân viên
+    </button>
+
+  </div>
+
+  <form method="get" class="d-flex mb-3">
+    <input type="text" name="search" class="form-control me-2" placeholder="Tìm kiếm..." value="{{ search }}">
+    <button type="submit" class="btn btn-success d-flex align-items-center">
+      <i class="fa-solid fa-magnifying-glass me-1"></i>
+      <span>Tìm</span>
+    </button>
+  </form>
+
+  <table class="table table-striped table-bordered table-hover align-middle table-sm">
+    <thead class="table-pastel-blue">
+      <tr>
+        <th class="text-center">Mã NV</th>
+        <th>Họ tên</th>
+        <th class="text-center">Ngày sinh</th>
+        <th class="text-center">Giới tính</th>
+        <th class="text-center">SĐT</th>
+        <th class="text-center">CMND</th>
+        <th class="text-center">Email</th>
+        <th>Địa chỉ</th>
+        <th class="text-center">Hành động</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for nv in nhanviens %}
+      <tr>
+        <td class="text-center">{{ nv.manv }}</td>
+        <td>{{ nv.ho_ten }}</td>
+        <td class="text-center">{{ nv.ngay_sinh|date:"d/m/Y" }}</td>
+        <td class="text-center">
+          {% if nv.gioi_tinh == "Nam" %}
+            <i class="fa-solid fa-person text-primary"></i> Nam
+          {% elif nv.gioi_tinh == "Nữ" %}
+            <i class="fa-solid fa-person-dress text-danger"></i> Nữ
+          {% else %}
+            <i class="fa-solid fa-user text-secondary"></i> {{ nv.gioi_tinh }}
+          {% endif %}
+        </td>
+        <td class="text-center">{{ nv.so_dien_thoai }}</td>
+        <td class="text-center">{{ nv.cmnd|default_if_none:"" }}</td>
+        <td class="text-center">{{ nv.email }}</td>
+        <td>{{ nv.dia_chi }}</td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-warning btn-suanv"
+                  data-url="{% url 'sua_nhanvien_ajax' nv.manv %}">
+            <i class="fas fa-edit"></i>
+            Sửa
+          </button>
+
+          <button class="btn btn-sm btn-danger btn-xoanv"
+                  data-url="{% url 'xoa_nhanvien_ajax' nv.manv %}">
+            <i class="fas fa-trash-alt"></i>
+            Xóa
+          </button>
+
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="9" class="text-center">Chưa có nhân viên nào</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Xóa nhân viên -->
+<div class="modal fade" id="modalXoaNhanVien" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa nhân viên</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaNVBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal Thêm/Sửa nhân viên -->
+<div class="modal fade" id="modalNhanVien" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalNhanVienTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalNhanVienBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+// Khi bấm Xóa nhân viên → load form xác nhận
+$(document).on("click", ".btn-xoanv", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalXoaNVBody").html(resp.html_form);
+        $("#modalXoaNhanVien").modal("show");
+    });
+});
+
+// Submit form Xóa nhân viên
+$(document).on("submit", "#formXoaNhanVien", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalXoaNhanVien").modal("hide");
+                location.reload();
+            } else {
+                $("#modalXoaNVBody").html(resp.html_form);
+            }
+        }
+    });
+});
+
+// Mở form Thêm
+$(document).on("click", "#btnThemNhanVien", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalNhanVienTitle").text("Thêm nhân viên");
+        $("#modalNhanVienBody").html(resp.html_form);
+        $("#formNhanVien").attr("action", url);
+        $("#modalNhanVien").modal("show");
+    });
+});
+
+// Mở form Sửa
+$(document).on("click", ".btn-suanv", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalNhanVienTitle").text("Sửa nhân viên");
+        $("#modalNhanVienBody").html(resp.html_form);
+        $("#formNhanVien").attr("action", url);
+        $("#modalNhanVien").modal("show");
+    });
+});
+
+// Submit form Thêm/Sửa
+$(document).on("submit", "#formNhanVien", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalNhanVien").modal("hide");
+                location.reload();
+            } else {
+                $("#modalNhanVienBody").html(resp.html_form);
+            }
+        }
+    });
+});
+
+</script>
+{% endblock %}

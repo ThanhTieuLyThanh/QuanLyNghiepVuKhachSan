@@ -1,0 +1,47 @@
+{% load widget_tweaks %}
+<form method="post" id="formNhanVien">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label class="form-label">Họ tên</label>
+    {{ form.ho_ten|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Ngày sinh</label>
+    {{ form.ngay_sinh|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label>Giới tính</label><br>
+    {% for value, label in form.gioi_tinh.field.choices %}
+      <input type="radio" name="gioi_tinh" value="{{ value }}" {% if form.gioi_tinh.value == value %}checked{% endif %}>
+      {{ label }}
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">SĐT</label>
+    {{ form.so_dien_thoai|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">CMND</label>
+    {{ form.cmnd|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    {{ form.email|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Địa chỉ</label>
+    {{ form.dia_chi|add_class:"form-control" }}
+  </div>
+
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-success me-2">Lưu</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+  </div>
+</form>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Thống kê doanh thu{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📊 Thống kê nhân viên</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>Nhân viên</th><th>Số đơn xử lý</th><th>Tỷ lệ %</th></tr>
+        </thead>
+        <tbody>
+            {% for nv in nv_data %}
+            <tr>
+                <td>{{ nv.ma_nv__ho_ten }}</td>
+                <td>{{ nv.soluong }}</td>
+                <td>{{ nv.tyle }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
